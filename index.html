@@ -8,12 +8,14 @@
 <style>
 :root{color-scheme:light;--ink:#14161a;--teal:#0b5d63;--rule:#d8dcdf}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:32px 16px 96px}
 h1{font-size:32px;line-height:1.1;margin:0 0 8px}
 .note{background:#eef6f6;border-left:4px solid var(--teal);padding:12px 14px;margin:16px 0 24px;font-size:15px}
 .bad{background:#fdecec;border-color:#b42318}
 form{display:grid;gap:12px}
+.keyform{margin:-8px 0 28px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}
 input,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;width:100%}
 textarea{min-height:110px}
@@ -28,6 +30,10 @@ small{color:#5b6168}
   <h1>Link2Gain staging test page</h1>
   <p>A test page for checking the Link2Gain website chat and contact form on <b>staging</b>. Not a real business.</p>
   <div class="note" id="status">Loading…</div>
+  <form id="keyform" class="keyform" hidden>
+    <label>Paste your staging snippet (or just the key) <textarea id="snippet" rows="3" placeholder='&lt;script src="https://staging.link2gain.com/l2g-chat.js" data-key="l2g_…" async&gt;&lt;/script&gt;'></textarea></label>
+    <button type="submit">Connect this page</button>
+  </form>
 
   <h2>Contact form</h2>
   <form data-l2g-form data-l2g-thanks="Thank you, we got your message.">
@@ -45,9 +51,18 @@ small{color:#5b6168}
   // https://link2gain.github.io/chat-test/#YOUR_SITE_KEY
   const key = decodeURIComponent(location.hash.slice(1)).trim()
   const status = document.getElementById('status')
+  const kf = document.getElementById('keyform')
+  kf.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const t = document.getElementById('snippet').value
+    const m = t.match(/data-key=["']?([A-Za-z0-9_-]{8,128})/) || t.match(/\b(l2g_[A-Za-z0-9_-]{8,128})\b/)
+    if (!m) { status.classList.add('bad'); status.textContent = 'No key found. Paste the snippet from staging → Channels → Website chat.'; return }
+    location.hash = m[1]; location.reload()
+  })
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(key)) {
     status.classList.add('bad')
-    status.textContent = 'Add your staging site key after # in the address, then reload.'
+    status.textContent = 'Paste the snippet from staging below to connect this page.'
+    kf.hidden = false
   } else {
     const s = document.createElement('script')
     s.src = 'https://staging.link2gain.com/l2g-chat.js'
