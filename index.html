@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Link2Gain staging test page</title>
+<style>
+:root{color-scheme:light;--ink:#14161a;--teal:#0b5d63;--rule:#d8dcdf}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 16px 96px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}
+.note{background:#eef6f6;border-left:4px solid var(--teal);padding:12px 14px;margin:16px 0 24px;font-size:15px}
+.bad{background:#fdecec;border-color:#b42318}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;width:100%}
+textarea{min-height:110px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}
+.check input{width:auto}
+button{font:inherit;font-weight:600;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;justify-self:start}
+small{color:#5b6168}
+</style>
+</head>
+<body>
+<main>
+  <h1>Link2Gain staging test page</h1>
+  <p>A test page for checking the Link2Gain website chat and contact form on <b>staging</b>. Not a real business.</p>
+  <div class="note" id="status">Loading…</div>
+
+  <h2>Contact form</h2>
+  <form data-l2g-form data-l2g-thanks="Thank you, we got your message.">
+    <label>Name <input id="f-name" name="name" required autocomplete="name"></label>
+    <label>Email <input id="f-email" name="email" type="email" required autocomplete="email"></label>
+    <label>Message <textarea id="f-message" name="message" required>Hello, this is a staging test enquiry.</textarea></label>
+    <label class="check"><input id="f-marketing" name="marketing" type="checkbox"> Send me tips and offers by email</label>
+    <button type="submit">Send</button>
+  </form>
+  <p><small>The chat button appears in the bottom corner once the page is connected.</small></p>
+</main>
+<script>
+{
+  // The site key comes from the address after the #, so it never needs to be stored here:
+  // https://link2gain.github.io/chat-test/#YOUR_SITE_KEY
+  const key = decodeURIComponent(location.hash.slice(1)).trim()
+  const status = document.getElementById('status')
+  if (!/^[A-Za-z0-9_-]{8,128}$/.test(key)) {
+    status.classList.add('bad')
+    status.textContent = 'Add your staging site key after # in the address, then reload.'
+  } else {
+    const s = document.createElement('script')
+    s.src = 'https://staging.link2gain.com/l2g-chat.js'
+    s.async = true
+    s.setAttribute('data-key', key)
+    s.onload = () => { status.textContent = 'Connected to staging. Use the form below or the chat button.' }
+    s.onerror = () => { status.classList.add('bad'); status.textContent = 'Couldn’t load the staging chat script.' }
+    document.body.appendChild(s)
+  }
+}
+</script>
+</body>
+</html>
